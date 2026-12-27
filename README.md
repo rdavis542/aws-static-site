@@ -11,7 +11,7 @@ Terraform infrastructure for hosting a static website on AWS with HTTPS and cust
 
 ## Prerequisites
 
-- [Terraform](https://www.terraform.io/downloads) >= 1.0
+- [Terraform](https://www.terraform.io/downloads) >= 1.11 (needed for S3 state locking)
 - AWS CLI configured with appropriate credentials
 - A registered domain (e.g., `rdconsult.ing`)
 
@@ -65,6 +65,16 @@ After deploying, update your domain registrar's nameservers to the values from:
 
 ```bash
 terraform output nameservers
+```
+
+## Provider Versions
+
+The AWS provider is constrained in `terraform/provider.tf` and locked in `terraform/.terraform.lock.hcl`. Commit the lock file so every run uses the same version. To upgrade:
+
+```bash
+cd terraform
+terraform init -upgrade
+terraform providers lock -platform=linux_amd64 -platform=windows_amd64
 ```
 
 ## CI/CD
