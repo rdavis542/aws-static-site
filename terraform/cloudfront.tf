@@ -6,9 +6,16 @@ resource "aws_cloudfront_origin_access_control" "site" {
   signing_protocol                  = "sigv4"
 }
 
+# AWS managed policy: caches for 1 day by default and up to 1 year, honours
+# Cache-Control from S3, and ignores cookies and query strings
+data "aws_cloudfront_cache_policy" "caching_optimized" {
+  name = "Managed-CachingOptimized"
+}
+
 # CloudFront distribution
 resource "aws_cloudfront_distribution" "site" {
   enabled             = true
+  is_ipv6_enabled     = true
   default_root_object = var.default_root_object
   aliases             = [var.domain_name]
   price_class         = "PriceClass_100" # US, Canada, Europe only (cheapest)
@@ -27,17 +34,7 @@ resource "aws_cloudfront_distribution" "site" {
     allowed_methods        = ["GET", "HEAD"]
     cached_methods         = ["GET", "HEAD"]
     compress               = true
-
-    forwarded_values {
-      query_string = false
-      cookies {
-        forward = "none"
-      }
-    }
-
-    min_ttl     = 0
-    default_ttl = 86400    # 1 day
-    max_ttl     = 31536000 # 1 year
+    cache_policy_id        = data.aws_cloudfront_cache_policy.caching_optimized.id
   }
 
   # SPA support: serve index.html for 404s

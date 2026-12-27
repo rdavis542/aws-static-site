@@ -22,3 +22,8 @@ output "nameservers" {
   description = "Nameservers for the hosted zone (update your domain registrar with these)"
   value       = aws_route53_zone.site.name_servers
 }
+
+output "logs_bucket_name" {
+  description = "S3 bucket that receives the CloudFront access logs"
+  value       = aws_s3_bucket.logs.id
+}
