@@ -46,6 +46,8 @@ terraform apply -var="domain_name=rdconsult.ing" -var="site_name=rdconsult-ing"
 | `site_url` | Site URL with custom domain |
 | `nameservers` | Nameservers to configure at your domain registrar |
 | `logs_bucket_name` | S3 bucket that receives the CloudFront access logs |
+| `log_reader_user_name` | IAM user that can only read the CloudFront access logs |
+| `access_logs_prefix` | Key prefix of the CloudFront access logs in the logs bucket |
 
 ## Deploying Content
 
@@ -68,6 +70,8 @@ The home page needs an `index.html` at the top level of the bucket. Without one,
 ## Access Logs
 
 CloudFront writes compressed JSON logs to the logs bucket under `AWSLogs/<account-id>/CloudFront/<distribution-id>/<year>/<month>/<day>/`. They include visitor IP addresses, so keep the bucket private and the retention short.
+
+The `<site_name>-log-reader` IAM user can list and download these logs and nothing else. The homelab's log shipper uses it to copy them into Loki. Its access key is not managed by Terraform, because the key would be stored in state and in the plan file CI uploads. Create it once with `aws iam create-access-key`, and replace it from time to time.
 
 Delivery to S3 is free; only S3 storage and requests are charged.
 
