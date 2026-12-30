@@ -28,12 +28,12 @@ output "logs_bucket_name" {
   value       = aws_s3_bucket.logs.id
 }
 
-output "log_reader_user_name" {
-  description = "IAM user that can only read the CloudFront access logs"
-  value       = aws_iam_user.log_reader.name
+output "access_log_group_name" {
+  description = "CloudWatch log group that receives the CloudFront access logs"
+  value       = aws_cloudwatch_log_group.access_logs.name
 }
 
-output "access_logs_prefix" {
-  description = "Key prefix of the CloudFront access logs in the logs bucket"
-  value       = local.access_logs_prefix
+output "grafana_user_name" {
+  description = "IAM user Grafana uses to query the access logs"
+  value       = aws_iam_user.grafana.name
 }

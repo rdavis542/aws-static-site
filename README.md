@@ -6,7 +6,7 @@ Terraform infrastructure for hosting a static website on AWS with HTTPS and cust
 
 - **S3** - Private bucket for static content, with versioning so overwritten or deleted files can be recovered for 30 days
 - **CloudFront** - CDN distribution with Origin Access Control (OAC), over IPv4 and IPv6
-- **Access logs** - CloudFront logs in a separate private S3 bucket, deleted after 90 days
+- **Access logs** - CloudFront logs in a CloudWatch log group, deleted after 90 days, with a read-only user for Grafana. They also still go to a private S3 bucket until the switch is confirmed
 - **ACM** - TLS certificate with DNS validation
 - **Route 53** - Hosted zone with A/AAAA alias records to CloudFront
 
@@ -46,8 +46,8 @@ terraform apply -var="domain_name=rdconsult.ing" -var="site_name=rdconsult-ing"
 | `site_url` | Site URL with custom domain |
 | `nameservers` | Nameservers to configure at your domain registrar |
 | `logs_bucket_name` | S3 bucket that receives the CloudFront access logs |
-| `log_reader_user_name` | IAM user that can only read the CloudFront access logs |
-| `access_logs_prefix` | Key prefix of the CloudFront access logs in the logs bucket |
+| `access_log_group_name` | CloudWatch log group that receives the CloudFront access logs |
+| `grafana_user_name` | IAM user Grafana uses to query the access logs |
 
 ## Deploying Content
 
@@ -69,11 +69,32 @@ The home page needs an `index.html` at the top level of the bucket. Without one,
 
 ## Access Logs
 
-CloudFront writes compressed JSON logs to the logs bucket under `AWSLogs/<account-id>/CloudFront/<distribution-id>/<year>/<month>/<day>/`. They include visitor IP addresses, so keep the bucket private and the retention short.
+CloudFront sends one JSON record per request to the `<site_name>-access-logs` log group in `us-east-1`. The records include visitor IP addresses, so keep the retention short. To search them, use Logs Insights in the CloudWatch console or the CloudFront dashboard in Grafana:
 
-The `<site_name>-log-reader` IAM user can list and download these logs and nothing else. The homelab's log shipper uses it to copy them into Loki. Its access key is not managed by Terraform, because the key would be stored in state and in the plan file CI uploads. Create it once with `aws iam create-access-key`, and replace it from time to time.
+```
+stats count(*) as Requests by `cs-uri-stem` as Page, `sc-status` as Status
+| sort Requests desc
+| limit 20
+```
 
-Delivery to S3 is free; only S3 storage and requests are charged.
+CloudWatch charges $0.50 per GB for storing new logs and $0.005 per GB for searching them, which is a few cents a month at this site's traffic.
+
+The same logs also still go to the logs bucket. That delivery and the bucket will be removed once the log group is confirmed to work.
+
+### Access for Grafana
+
+The `<site_name>-grafana` IAM user can query this log group and nothing else. Its access key is not managed by Terraform, because the key would be stored in state and in the plan file CI uploads. This creates the key and stores it in the cluster without printing it:
+
+```bash
+aws iam create-access-key --user-name rdconsult-ing-grafana \
+  --query 'AccessKey.[AccessKeyId,SecretAccessKey]' --output text |
+python3 -c 'import sys,json
+i, s = sys.stdin.read().split()
+print(json.dumps({"apiVersion": "v1", "kind": "Secret",
+  "metadata": {"name": "grafana-cloudwatch", "namespace": "grafana"},
+  "stringData": {"access-key-id": i, "secret-access-key": s}}))' |
+ssh goonies kubectl create -f -
+```
 
 ## DNS Configuration
 
