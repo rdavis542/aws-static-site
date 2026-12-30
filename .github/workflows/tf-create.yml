@@ -5,11 +5,13 @@ on:
     branches: ["main"]
     paths:
       - 'terraform/**'
+      - 'site/**'
       - '.github/workflows/tf-create.yml'
   pull_request:
     branches: ["main"]
     paths:
       - 'terraform/**'
+      - 'site/**'
   workflow_dispatch:
     inputs:
       plan_only:

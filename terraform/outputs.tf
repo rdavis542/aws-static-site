@@ -32,3 +32,8 @@ output "grafana_user_name" {
   description = "IAM user Grafana uses to query the access logs"
   value       = aws_iam_user.grafana.name
 }
+
+output "access_store_arn" {
+  description = "Key value store that holds the hash of the private pages' access token"
+  value       = aws_cloudfront_key_value_store.access.arn
+}

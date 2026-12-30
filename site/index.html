@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ryan Davis</title>
+<meta name="description" content="Ryan Davis builds AWS infrastructure as code: networks, sites and small serverless tools.">
+<meta property="og:title" content="Ryan Davis">
+<meta property="og:description" content="AWS infrastructure as code: networks, sites and small serverless tools.">
+<meta property="og:url" content="https://rdconsult.ing/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--paper:light-dark(#edeee9,#16181b);--raised:light-dark(#f8f8f5,#1f2327);--ink:light-dark(#22262b,#e9e7e0);--soft:light-dark(#50565e,#a9afb4);--rule:light-dark(#c3c6bd,#383c41);--field:light-dark(#2b4459,#1d3242);--link:light-dark(#2b4f70,#a9c5da)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--link);text-underline-offset:.2em}
+a:focus-visible{outline:3px solid #e8c26a;outline-offset:3px;border-radius:2px}
+.band{padding:clamp(2.5rem,6vw,5rem) max(5vw,1.1rem)}
+.in{max-width:1160px;margin:auto}
+h1,h2{font-family:Newsreader,Georgia,serif;font-weight:500;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.8rem,6vw,4.4rem)}
+h2{font-size:clamp(1.8rem,3.4vw,2.5rem)}
+h3{font-size:1.05rem;font-weight:600;margin:0}
+p{margin:0}
+
+.top{background:var(--field);color:#f5f5f1;padding-top:0}
+.top a{color:inherit}
+nav{display:flex;flex-wrap:wrap;gap:.2rem 1.6rem;padding:.9rem 0}
+nav a{display:flex;align-items:center;min-height:44px;text-decoration:none}
+nav a:hover{text-decoration:underline}
+nav a:first-child{font-weight:600;margin-right:auto}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(2rem,5vw,4.5rem);align-items:center;padding-top:clamp(1rem,4vw,3rem)}
+.hero p{font-size:1.2rem;line-height:1.5;max-width:32em;margin-top:1.3rem;color:#dfe7ec}
+.go{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:2rem}
+.go a{display:flex;align-items:center;min-height:48px;padding:0 1.3rem;border:1.5px solid #f5f5f1;border-radius:4px;font-weight:500;text-decoration:none}
+.go a:first-child{background:#f5f5f1;color:#22384a}
+.go a:hover{text-decoration:underline}
+figure{margin:0}
+svg{display:block;width:100%;height:auto}
+figcaption{margin-top:.8rem;color:#c9d5dd;font-size:.95rem}
+
+.steps{list-style:none;margin:2rem 0 1.6rem;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.8rem}
+.steps li{border-top:2px solid var(--ink);padding-top:.8rem}
+.steps p,.repos p{color:var(--soft);margin-top:.25rem}
+.more{display:flex;flex-wrap:wrap;gap:.8rem 2rem}
+.lede{color:var(--soft);font-size:1.1rem;max-width:42em;margin-top:.8rem}
+
+.about,.repos{background:var(--raised)}
+.about .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2rem clamp(2rem,6vw,5rem)}
+dl{margin:0;display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:1rem 1.2rem}
+dt{font-weight:600}
+dd{margin:0;color:var(--soft)}
+.group{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:1rem 2.5rem;margin-top:2.4rem;padding-top:1.2rem;border-top:1px solid var(--rule)}
+.group ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6rem 2.5rem}
+.group li a{font-weight:600;display:inline-block;padding:.15rem 0}
+
+.locked{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:1.8rem}
+.locked a{display:flex;align-items:center;gap:1rem;padding:1.2rem;background:var(--raised);border:1px solid var(--rule);border-radius:4px;text-decoration:none;color:inherit}
+.locked a:hover{border-color:var(--link)}
+.locked svg{width:26px;flex:none;color:var(--link)}
+.locked span{display:block;color:var(--soft)}
+footer{background:var(--field);color:#dfe7ec;padding:1.6rem max(5vw,1.1rem)}
+footer .in{display:flex;flex-wrap:wrap;gap:.4rem 1.6rem}
+footer a{color:inherit}
+footer span{margin-right:auto}
+@media(max-width:820px){.hero,.group,.about .in{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){dl{grid-template-columns:minmax(0,1fr);gap:.2rem}dd{margin-bottom:.9rem}.group ul,.locked,.steps{grid-template-columns:minmax(0,1fr)}nav a:first-child{width:100%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="in">
+  <nav aria-label="Main">
+    <a href="/">Ryan Davis</a>
+    <a href="#about">About</a>
+    <a href="#projects">Projects</a>
+    <a href="#private">Private pages</a>
+    <a href="https://github.com/rdavis542">GitHub</a>
+    <a href="https://www.linkedin.com/in/ryan-davis-4824317/">LinkedIn</a>
+  </nav>
+  <div class="hero">
+    <div>
+      <h1>I build AWS infrastructure as code</h1>
+      <p>I'm Ryan Davis. I write Terraform for networks, websites and small serverless tools, and GitHub Actions plans and deploys them. The code is public.</p>
+      <div class="go">
+        <a href="https://github.com/rdavis542">See my GitHub</a>
+        <a href="https://www.linkedin.com/in/ryan-davis-4824317/">Connect on LinkedIn</a>
+      </div>
+    </div>
+    <figure>
+      <svg viewBox="0 0 620 430" role="img" aria-label="A handwritten page of notes next to the same notes as a typed text file">
+        <g transform="rotate(-5 190 200)">
+          <path d="M48 42h290v330H48z" fill="#16293a" opacity=".45"/>
+          <path d="M36 28h290v330H36z" fill="#f8f5e6"/>
+          <path d="M36 92h290M36 132h290M36 172h290M36 212h290M36 252h290M36 292h290M36 332h290" stroke="#b9cfdd" stroke-width="1.5"/>
+          <path d="M80 28v330" stroke="#d99a93" stroke-width="1.5"/>
+          <g fill="#223a63" font-family="Caveat,'Segoe Print',cursive" font-size="28">
+            <text x="92" y="85">Subject: Networking</text>
+            <text x="92" y="125">3 zones, each with a</text>
+            <text x="92" y="165">public + private subnet</text>
+            <text x="92" y="205">S3 traffic uses a</text>
+            <text x="92" y="245">gateway endpoint</text>
+            <text x="92" y="285">flow logs on!</text>
+          </g>
+          <path d="M92 295q32-7 64-2t60-3" fill="none" stroke="#223a63" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M146 14h72v28h-72z" fill="#e8c26a" opacity=".85"/>
+        </g>
+        <path d="M292 206h316v204H292z" fill="#16293a" opacity=".45"/>
+        <path d="M280 194h316v204H280z" fill="#fff"/>
+        <path d="M280 194h316v36H280z" fill="#dbe6ee"/>
+        <g font-family="'IBM Plex Mono',monospace" font-size="16" fill="#22262b">
+          <text x="296" y="218" fill="#2b4459">networking/note.txt</text>
+          <text x="296" y="256">Subject: Networking</text>
+          <text x="296" y="281">3 zones, each with a</text>
+          <text x="296" y="306">public + private subnet</text>
+          <text x="296" y="331">S3 traffic uses a</text>
+          <text x="296" y="356">gateway endpoint</text>
+          <text x="296" y="381">flow logs on!</text>
+        </g>
+      </svg>
+      <figcaption>One of my projects turns photos of handwritten notes into text files. (Example note.)</figcaption>
+    </figure>
+  </div>
+</div></header>
+
+<main>
+<section class="band about" id="about"><div class="in">
+  <div>
+    <h2>About me</h2>
+    <p class="lede">I'm an Advanced Cloud Engineer with almost 30 years in IT, almost 20 of them in regulated environments. I've worked as a contractor, a full-time employee and a freelancer.</p>
+  </div>
+  <dl>
+    <dt>Certifications</dt><dd>AWS Certified Solutions Architect – Associate<br>AWS Certified Cloud Practitioner<br>Former CISSP</dd>
+    <dt>Studying</dt><dd>M.S. in Management of IT, UVA McIntire (candidate)</dd>
+    <dt>Works with</dt><dd>AWS, Terraform, Ansible, CI/CD, Kubernetes, Docker, Apache and Node.js</dd>
+  </dl>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>From notebook to text file</h2>
+  <p class="lede">I send a photo of a page from Discord, and the text is filed under its subject on this site.</p>
+  <ol class="steps">
+    <li><h3>Discord</h3><p>I run <code>/note</code> and attach a photo.</p></li>
+    <li><h3>API Gateway and Lambda</h3><p>The request's signature is checked and the photo is saved to S3.</p></li>
+    <li><h3>Textract</h3><p>The upload starts a second function, which reads the handwriting.</p></li>
+    <li><h3>S3 and CloudFront</h3><p>The text file goes into a private index, sorted by subject.</p></li>
+  </ol>
+  <p class="more"><a href="https://github.com/rdavis542/aws-notes-pipeline">Read the code for aws-notes-pipeline</a><a href="/slides/aws-notes-pipeline.pptx" download>Download the slides for my Richmond AWS User Group talk (PowerPoint, 270 KB)</a></p>
+</div></section>
+
+<section class="band repos" id="projects"><div class="in">
+  <h2>Projects</h2>
+  <div class="group"><h3>AWS foundations</h3><ul>
+    <li><a href="https://github.com/rdavis542/aws-vpc">aws-vpc</a><p>A network across three Availability Zones: public and private subnets, routing, gateway endpoints and flow logs.</p></li>
+    <li><a href="https://github.com/rdavis542/aws-iam-users-roles">aws-iam-users-roles</a><p>IAM users, groups, roles and custom policies, managed in Terraform.</p></li>
+    <li><a href="https://github.com/rdavis542/aws-github-oidc">aws-github-oidc</a><p>Lets GitHub Actions deploy to AWS without stored access keys.</p></li>
+    <li><a href="https://github.com/rdavis542/aws-github-workflows">aws-github-workflows</a><p>The shared workflows that plan, scan and deploy my AWS projects.</p></li>
+  </ul></div>
+  <div class="group"><h3>Sites and apps</h3><ul>
+    <li><a href="https://github.com/rdavis542/aws-static-site">aws-static-site</a><p>This site: S3, CloudFront, DNS and TLS, access logs, and the token check on its private pages.</p></li>
+    <li><a href="https://github.com/rdavis542/rest-easy">rest-easy</a><p>A small JavaScript backend for testing REST APIs.</p></li>
+  </ul></div>
+  <div class="group"><h3>Tools</h3><ul>
+    <li><a href="https://github.com/rdavis542/aws-ec2-toolbox">aws-ec2-toolbox</a><p>A test EC2 instance that comes with troubleshooting tools installed.</p></li>
+    <li><a href="https://github.com/rdavis542/kube-metrics-server">kube-metrics-server</a><p>A Helm chart for the Kubernetes metrics server.</p></li>
+  </ul></div>
+</div></section>
+
+<section class="band" id="private"><div class="in">
+  <h2>Private pages</h2>
+  <p class="lede">These are for me. They ask for an access token before anything loads.</p>
+  <div class="locked">
+    <a href="/transcripts/index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><div><h3>Notes</h3><span>Read transcribed notes by subject</span></div></a>
+    <a href="/transcripts/admin.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><div><h3>Notes admin</h3><span>Edit, move or delete notes</span></div></a>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="in"><span>Ryan Davis</span><a href="https://github.com/rdavis542">GitHub</a><a href="https://www.linkedin.com/in/ryan-davis-4824317/">LinkedIn</a><a href="/logout">Sign out of private pages</a></div></footer>
+</body>
+</html>
