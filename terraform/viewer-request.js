@@ -5,7 +5,7 @@
 import cf from 'cloudfront';
 import crypto from 'crypto';
 
-const PUBLIC = ['/', '/index.html', '/login.html', '/favicon.svg'];
+const PUBLIC = ['/', '/index.html', '/login.html', '/favicon.svg', '/slides/aws-notes-pipeline.pptx'];
 const PRIVATE = ['/transcripts/'];
 const LOGIN = '/login.html';
 const COOKIE = '__Host-session';

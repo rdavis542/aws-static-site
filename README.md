@@ -52,7 +52,7 @@ terraform apply -var="domain_name=rdconsult.ing" -var="site_name=rdconsult-ing"
 
 ## Site Content
 
-The homepage, sign-in page and icon are in `site/`. Terraform uploads them, so a change goes live with the next apply and needs no cache invalidation. To add a public file, put it in `site/`, list it in `terraform/content.tf`, and add its path to `PUBLIC` in `terraform/viewer-request.js`. A path that isn't listed there returns 404.
+The homepage, sign-in page, icon and slides are in `site/`. The slides are a copy with the speaker notes removed; remove them again when you replace the file. Terraform uploads them, so a change goes live with the next apply and needs no cache invalidation. To add a public file, put it in `site/`, list it in `terraform/content.tf`, and add its path to `PUBLIC` in `terraform/viewer-request.js`. A path that isn't listed there returns 404.
 
 `transcripts/` is uploaded by [`aws-notes-pipeline`](https://github.com/rdavis542/aws-notes-pipeline).
 

@@ -28,7 +28,7 @@ const go = load(sha(TOKEN));
 const signIn = async (f = go) => (await f('/auth', { auth: `Bearer ${TOKEN}` })).cookies['__Host-session'].value;
 
 test('public pages need no session', async () => {
-  for (const p of ['/', '/index.html', '/login.html', '/favicon.svg']) assert.ok(passed(await go(p)), p);
+  for (const p of ['/', '/index.html', '/login.html', '/favicon.svg', '/slides/aws-notes-pipeline.pptx']) assert.ok(passed(await go(p)), p);
 });
 
 test('private paths are refused without a session, however they are spelled', async () => {
@@ -47,7 +47,7 @@ test('private pages redirect to sign-in and remember the page', async () => {
 });
 
 test('unlisted paths are 404', async () => {
-  for (const p of ['/wp-login.php', '/test/', '/index.htm']) assert.equal((await go(p)).statusCode, 404, p);
+  for (const p of ['/wp-login.php', '/test/', '/index.htm', '/slides/', '/slides/other.pptx']) assert.equal((await go(p)).statusCode, 404, p);
 });
 
 test('the right token gives a session that opens private paths', async () => {

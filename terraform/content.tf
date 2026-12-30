@@ -2,9 +2,10 @@
 # transcripts/ from aws-notes-pipeline.
 locals {
   site_files = {
-    "index.html"  = "text/html; charset=utf-8"
-    "login.html"  = "text/html; charset=utf-8"
-    "favicon.svg" = "image/svg+xml"
+    "index.html"                     = "text/html; charset=utf-8"
+    "login.html"                     = "text/html; charset=utf-8"
+    "favicon.svg"                    = "image/svg+xml"
+    "slides/aws-notes-pipeline.pptx" = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
   }
 }
 
