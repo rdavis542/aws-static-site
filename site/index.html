@@ -49,7 +49,11 @@ figcaption{margin-top:.8rem;color:#c9d5dd;font-size:.95rem}
 .more{display:flex;flex-wrap:wrap;gap:.8rem 2rem}
 .lede{color:var(--soft);font-size:1.1rem;max-width:42em;margin-top:.8rem}
 
-.repos{background:var(--raised)}
+.about,.repos{background:var(--raised)}
+.about .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2rem clamp(2rem,6vw,5rem)}
+dl{margin:0;display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:1rem 1.2rem}
+dt{font-weight:600}
+dd{margin:0;color:var(--soft)}
 .group{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:1rem 2.5rem;margin-top:2.4rem;padding-top:1.2rem;border-top:1px solid var(--rule)}
 .group ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6rem 2.5rem}
 .group li a{font-weight:600;display:inline-block;padding:.15rem 0}
@@ -63,8 +67,8 @@ footer{background:var(--field);color:#dfe7ec;padding:1.6rem max(5vw,1.1rem)}
 footer .in{display:flex;flex-wrap:wrap;gap:.4rem 1.6rem}
 footer a{color:inherit}
 footer span{margin-right:auto}
-@media(max-width:820px){.hero,.group{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.group ul,.locked,.steps{grid-template-columns:minmax(0,1fr)}nav a:first-child{width:100%}}
+@media(max-width:820px){.hero,.group,.about .in{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){dl{grid-template-columns:minmax(0,1fr);gap:.2rem}dd{margin-bottom:.9rem}.group ul,.locked,.steps{grid-template-columns:minmax(0,1fr)}nav a:first-child{width:100%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
@@ -72,6 +76,7 @@ footer span{margin-right:auto}
 <header class="band top"><div class="in">
   <nav aria-label="Main">
     <a href="/">Ryan Davis</a>
+    <a href="#about">About</a>
     <a href="#projects">Projects</a>
     <a href="#private">Private pages</a>
     <a href="https://github.com/rdavis542">GitHub</a>
@@ -123,6 +128,18 @@ footer span{margin-right:auto}
 </div></header>
 
 <main>
+<section class="band about" id="about"><div class="in">
+  <div>
+    <h2>About me</h2>
+    <p class="lede">I'm an Advanced Cloud Engineer with almost 30 years in IT, almost 20 of them in regulated environments. I've worked as a contractor, a full-time employee and a freelancer.</p>
+  </div>
+  <dl>
+    <dt>Certifications</dt><dd>AWS Certified Solutions Architect – Associate<br>AWS Certified Cloud Practitioner<br>Former CISSP</dd>
+    <dt>Studying</dt><dd>M.S. in Management of IT, UVA McIntire (candidate)</dd>
+    <dt>Works with</dt><dd>AWS, Terraform, Ansible, CI/CD, Kubernetes, Docker, Apache and Node.js</dd>
+  </dl>
+</div></section>
+
 <section class="band"><div class="in">
   <h2>From notebook to text file</h2>
   <p class="lede">I send a photo of a page from Discord, and the text is filed under its subject on this site.</p>
