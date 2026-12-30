@@ -8,6 +8,7 @@ Terraform infrastructure for hosting a static website on AWS with HTTPS and cust
 - **CloudFront** - CDN distribution with Origin Access Control (OAC), over IPv4 and IPv6
 - **Access logs** - CloudFront logs in a CloudWatch log group, deleted after 90 days, with a read-only user for Grafana
 - **Private pages** - a CloudFront Function that asks for an access token before serving anything under `transcripts/`
+- **Security headers** - a CloudFront response headers policy: HTTPS only, no framing, and a content security policy. A page that loads scripts, fonts or data from a new site needs that site added in `cloudfront.tf`
 - **ACM** - TLS certificate with DNS validation
 - **Route 53** - Hosted zone with A/AAAA alias records to CloudFront
 
