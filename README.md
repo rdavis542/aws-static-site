@@ -7,6 +7,7 @@ Terraform infrastructure for hosting a static website on AWS with HTTPS and cust
 - **S3** - Private bucket for static content, with versioning so overwritten or deleted files can be recovered for 30 days
 - **CloudFront** - CDN distribution with Origin Access Control (OAC), over IPv4 and IPv6
 - **Access logs** - CloudFront logs in a CloudWatch log group, deleted after 90 days, with a read-only user for Grafana
+- **Private pages** - a CloudFront Function that asks for an access token before serving anything under `transcripts/`
 - **ACM** - TLS certificate with DNS validation
 - **Route 53** - Hosted zone with A/AAAA alias records to CloudFront
 
@@ -47,24 +48,34 @@ terraform apply -var="domain_name=rdconsult.ing" -var="site_name=rdconsult-ing"
 | `nameservers` | Nameservers to configure at your domain registrar |
 | `access_log_group_name` | CloudWatch log group that receives the CloudFront access logs |
 | `grafana_user_name` | IAM user Grafana uses to query the access logs |
+| `access_store_arn` | Key value store that holds the hash of the private pages' access token |
 
-## Deploying Content
+## Site Content
 
-After `terraform apply`, upload your static files to the S3 bucket:
+The homepage, sign-in page and icon are in `site/`. Terraform uploads them, so a change goes live with the next apply and needs no cache invalidation. To add a public file, put it in `site/`, list it in `terraform/content.tf`, and add its path to `PUBLIC` in `terraform/viewer-request.js`. A path that isn't listed there returns 404.
+
+`transcripts/` is uploaded by [`aws-notes-pipeline`](https://github.com/rdavis542/aws-notes-pipeline).
+
+## Private Pages
+
+`terraform/viewer-request.js` runs on every request, before the cache. Anything under a `PRIVATE` path needs a session; without one, pages redirect to `/login.html` and other files return 401. A correct token sets a signed, HttpOnly cookie that lasts 7 days. `/logout` clears it. To protect another section, add its path to `PRIVATE`.
+
+The key value store holds only the token's SHA-256. It isn't managed by Terraform, because it would be readable in state and in the plan file CI uploads. Treat it as a secret: it also signs the sessions. Until it is set, nobody can open the private pages.
+
+The private pages use the same token as the notes admin API. Run this once after the first apply, and again whenever `admin_token` changes in `aws-notes-pipeline` (this also signs everyone out). It doesn't print the token:
 
 ```bash
-aws s3 sync ./dist s3://$(terraform output -raw s3_bucket_name)
+(
+  set -euo pipefail
+  ARN=$(aws cloudfront describe-key-value-store --name rdconsult-ing-access --query KeyValueStore.ARN --output text)
+  TOKEN=$(aws ssm get-parameter --region us-east-1 --name /notes-pipeline/admin-token --with-decryption --query Parameter.Value --output text)
+  HASH=$(printf %s "$TOKEN" | sha256sum | cut -d' ' -f1)
+  ETAG=$(aws cloudfront-keyvaluestore describe-key-value-store --kvs-arn "$ARN" --query ETag --output text)
+  aws cloudfront-keyvaluestore put-key --kvs-arn "$ARN" --if-match "$ETAG" --key token_sha256 --value "$HASH"
+)
 ```
 
-Invalidate the CloudFront cache after updates:
-
-```bash
-aws cloudfront create-invalidation \
-  --distribution-id $(terraform output -raw cloudfront_distribution_id) \
-  --paths "/*"
-```
-
-The home page needs an `index.html` at the top level of the bucket. Without one, the site's root URL returns "Access Denied".
+Test the function with `node --test tests/*.test.mjs`.
 
 ## Access Logs
 
