@@ -6,7 +6,7 @@ Terraform infrastructure for hosting a static website on AWS with HTTPS and cust
 
 - **S3** - Private bucket for static content, with versioning so overwritten or deleted files can be recovered for 30 days
 - **CloudFront** - CDN distribution with Origin Access Control (OAC), over IPv4 and IPv6
-- **Access logs** - CloudFront logs in a CloudWatch log group, deleted after 90 days, with a read-only user for Grafana. They also still go to a private S3 bucket until the switch is confirmed
+- **Access logs** - CloudFront logs in a CloudWatch log group, deleted after 90 days, with a read-only user for Grafana
 - **ACM** - TLS certificate with DNS validation
 - **Route 53** - Hosted zone with A/AAAA alias records to CloudFront
 
@@ -45,7 +45,6 @@ terraform apply -var="domain_name=rdconsult.ing" -var="site_name=rdconsult-ing"
 | `s3_bucket_name` | S3 bucket name for uploading content |
 | `site_url` | Site URL with custom domain |
 | `nameservers` | Nameservers to configure at your domain registrar |
-| `logs_bucket_name` | S3 bucket that receives the CloudFront access logs |
 | `access_log_group_name` | CloudWatch log group that receives the CloudFront access logs |
 | `grafana_user_name` | IAM user Grafana uses to query the access logs |
 
@@ -79,11 +78,9 @@ stats count(*) as Requests by `cs-uri-stem` as Page, `sc-status` as Status
 
 CloudWatch charges $0.50 per GB for storing new logs and $0.005 per GB for searching them, which is a few cents a month at this site's traffic.
 
-The same logs also still go to the logs bucket. That delivery and the bucket will be removed once the log group is confirmed to work.
-
 ### Access for Grafana
 
-The `<site_name>-grafana` IAM user can query this log group and nothing else. Its access key is not managed by Terraform, because the key would be stored in state and in the plan file CI uploads. This creates the key and stores it in the cluster without printing it:
+The `<site_name>-grafana` IAM user can query this log group and nothing else. Its access key is not managed by Terraform, because the key would be stored in state and in the plan file CI uploads. This creates the key and stores it in the cluster without printing it. First check that `ssh <cluster-host> kubectl get ns grafana` works, because the key can't be shown again if the last step fails:
 
 ```bash
 aws iam create-access-key --user-name rdconsult-ing-grafana \
@@ -93,7 +90,7 @@ i, s = sys.stdin.read().split()
 print(json.dumps({"apiVersion": "v1", "kind": "Secret",
   "metadata": {"name": "grafana-cloudwatch", "namespace": "grafana"},
   "stringData": {"access-key-id": i, "secret-access-key": s}}))' |
-ssh goonies kubectl create -f -
+ssh <cluster-host> kubectl create -f -
 ```
 
 ## DNS Configuration
